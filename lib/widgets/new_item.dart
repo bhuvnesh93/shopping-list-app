@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shopping_list_app/data/categories.dart';
 import 'package:shopping_list_app/models/category.dart';
 import 'package:shopping_list_app/models/grocery_item.dart';
@@ -43,6 +43,9 @@ class _NewItemState extends State<NewItem> {
           "category": _selectedCategory.title,
         }),
       );
+
+      print(response.statusCode);
+      print("sdsd ${response.body}");
 
       Map<String, dynamic> resData = json.decode(response.body);
 
@@ -112,7 +115,7 @@ class _NewItemState extends State<NewItem> {
                   SizedBox(width: 8),
                   Expanded(
                     child: DropdownButtonFormField(
-                      value: _selectedCategory,
+                      initialValue: _selectedCategory,
                       items: [
                         for (final category in categories.entries)
                           DropdownMenuItem(

@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shopping_list_app/data/categories.dart';
 import 'package:shopping_list_app/models/grocery_item.dart';
 import 'package:shopping_list_app/widgets/new_item.dart';
@@ -29,29 +29,39 @@ class _GroceryListState extends State<GroceryList> {
   }
 
   void _loadItems() async {
+    // final url = Uri.https("jsonplaceholder.typicode.com", "posts");
     final url = Uri.https(
       "demoone-587a4-default-rtdb.firebaseio.com",
       "shopping-list.json",
     );
+    print(url);
 
     try {
       final response = await http.get(url);
+      print(response.statusCode);
+      print(response.reasonPhrase);
 
       if (response.statusCode >= 400) {
-        // throw Exception("Failed to fetch grocery items. please try again!!");
+        if (!mounted) return;
         setState(() {
           _error = "Failed to fetch data";
-        });
-      }
-
-      if (response.body == "null") {
-        setState(() {
           _isLoading = false;
         });
-        // return [];
+        return;
       }
 
-      final Map<String, dynamic> listData = json.decode(response.body);
+      print(response.body);
+
+      final Map<String, dynamic>? listData = json.decode(response.body);
+      print(listData);
+      if (listData == null) {
+        if (!mounted) return;
+        setState(() {
+          _groceryItems = [];
+          _isLoading = false;
+        });
+        return;
+      }
 
       final List<GroceryItem> loadedItems = [];
       for (final item in listData.entries) {
@@ -71,14 +81,16 @@ class _GroceryListState extends State<GroceryList> {
           ),
         );
       }
-      // return loadedItems;
+      if (!mounted) return;
       setState(() {
         _groceryItems = loadedItems;
         _isLoading = false;
       });
-    } catch (error) {
+    } catch (_) {
+      if (!mounted) return;
       setState(() {
         _error = "Something went wrong!!";
+        _isLoading = false;
       });
     }
   }
